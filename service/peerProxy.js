@@ -4,7 +4,15 @@ function peerProxy(server) {
   const wss = new WebSocketServer({
     server,
     path: '/ws',
-    maxPayload: 4096,
+    maxPayload: 4096
+  });
+
+  wss.on('connection', (socket) => {
+    socket.on('error', console.error);
+
+    socket.send(JSON.stringify({
+      type: 'connected'
+    }));
   });
 
   function broadcast(data) {
@@ -16,12 +24,6 @@ function peerProxy(server) {
       }
     }
   }
-
-  wss.on('connection', (socket) => {
-    socket.send(JSON.stringify({
-      type: 'connected',
-    }));
-  });
 
   return broadcast;
 }

@@ -5,6 +5,7 @@ const bcrypt = require('bcryptjs');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const DB = require('./database.js');
+const { peerProxy } = require('./peerProxy.js');
 
 const app = express();
 const port = Number(process.env.PORT || 4000);
@@ -226,6 +227,7 @@ DB.connect()
     app.listen(port, () => {
       console.log(`Startup service running on port ${port}`);
     });
+    const broadcast = peerProxy(server);
   })
   .catch((error) => {
     console.error('MongoDB connection failed:', error.message);

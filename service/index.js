@@ -199,6 +199,11 @@ app.post('/api/score', requireAuth, async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+  broadcast({
+  type: 'gameFinished',
+  username: req.user.username,
+  score: score,
+});
 });
 
 app.use('/api', (req, res) => {
@@ -233,3 +238,12 @@ DB.connect()
     console.error('MongoDB connection failed:', error.message);
     process.exit(1);
   });
+
+  app.post('/api/game/start', requireAuth, (req, res) => {
+  broadcast({
+    type: 'gameStarted',
+    username: req.user.username,
+  });
+
+  res.status(204).end();
+});

@@ -256,16 +256,29 @@ User accounts and leaderboard scores are currently stored in server memory. Rest
   and `scores` collections.
 - `service/index.js` defines the Express authentication and score routes.
 
-## Website Links
+# Startup WebSocket Deliverable
 
-**Reaction Time Website:**  
+-  **Backend listens for WebSocket connection (20%)** - I added peerProxy.js to make it so the backend can connect to multiple players at the same time.
+
+-  **Frontend makes WebSocket connection (20%)** - I made gameNotifier.jsx and connected it to my game so it can recieve updates from the backend.
+
+-  **Data sent over WebSocket connection (20%)** - I made it so everytime someone starts a game or finishes a game it sends the information to the other players. It sends their username as well as their score when they finish.
+
+-  **WebSocket data displayed in the application interface (20%)** - I added a live player activity section so you can see when other people are playing the game and what scores they are getting without refreshing the page.
+
+-  **Application is fully functional (20%)** - I made it so the game uses actual data instead of placeholders. The scores and login information are still stored in MongoDB and the updates are sent in real time.
+
+## Other things I added
+
+- I updated vite.config.js to make sure the WebSocket works when running it locally.
+- I made it so it works with both HTTP and HTTPS.
+- I kept the design of the game the same and made the player activity fit with the rest of the game.
+- I deployed Simon WebSocket to my Simon domain.
+
+## Website
+
 https://reactiontimecs260.click
 
-**Startup Website:**  
-https://startup.reactiontimecs260.click
+## Simon
 
-**Simon Service:**  
 https://simon.reactiontimecs260.click
-
-**GitHub Repository:**  
-https://github.com/perdue-d/startup

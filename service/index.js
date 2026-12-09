@@ -1,4 +1,3 @@
-
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
@@ -10,6 +9,8 @@ const { peerProxy } = require('./peerProxy.js');
 const app = express();
 const port = Number(process.env.PORT || 4000);
 const cookieName = 'authToken';
+
+let broadcast;
 
 app.set('trust proxy', 'loopback');
 app.use(express.json({ limit: '10kb' }));
@@ -88,7 +89,9 @@ app.post('/api/auth/create', async (req, res, next) => {
 
     setCookie(req, res, token);
 
-    res.status(201).json({ username: name });
+    res.status(201).json({
+      username: name
+    });
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({
@@ -126,7 +129,9 @@ app.post('/api/auth/login', async (req, res, next) => {
     await DB.updateToken(user.username, token);
     setCookie(req, res, token);
 
-    res.json({ username: user.username });
+    res.json({
+      username: user.username
+    });
   } catch (error) {
     next(error);
   }
@@ -154,7 +159,9 @@ app.delete('/api/auth/logout', async (req, res, next) => {
 });
 
 app.get('/api/auth/me', requireAuth, (req, res) => {
-  res.json({ username: req.user.username });
+  res.json({
+    username: req.user.username
+  });
 });
 
 app.get('/api/scores', async (req, res, next) => {
@@ -195,15 +202,25 @@ app.post('/api/score', requireAuth, async (req, res, next) => {
 
     await DB.addScore(entry);
 
+    broadcast({
+      type: 'gameFinished',
+      username: req.user.username,
+      score: score
+    });
+
     res.status(201).json(entry);
   } catch (error) {
     next(error);
   }
-  broadcast({
-  type: 'gameFinished',
-  username: req.user.username,
-  score: score,
 });
+
+app.post('/api/game/start', requireAuth, (req, res) => {
+  broadcast({
+    type: 'gameStarted',
+    username: req.user.username
+  });
+
+  res.status(204).end();
 });
 
 app.use('/api', (req, res) => {
@@ -222,6 +239,7 @@ app.get('/{*path}', (req, res) => {
 
 app.use((error, req, res, next) => {
   console.error(error);
+
   res.status(500).json({
     msg: 'Server error.'
   });
@@ -229,21 +247,13 @@ app.use((error, req, res, next) => {
 
 DB.connect()
   .then(() => {
-    app.listen(port, () => {
+    const server = app.listen(port, () => {
       console.log(`Startup service running on port ${port}`);
     });
-    const broadcast = peerProxy(server);
+
+    broadcast = peerProxy(server);
   })
   .catch((error) => {
     console.error('MongoDB connection failed:', error.message);
     process.exit(1);
   });
-
-  app.post('/api/game/start', requireAuth, (req, res) => {
-  broadcast({
-    type: 'gameStarted',
-    username: req.user.username,
-  });
-
-  res.status(204).end();
-});

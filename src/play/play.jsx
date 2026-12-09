@@ -6,7 +6,10 @@ export function Play({ user, refreshScores }) {
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(60);
   const [status, setStatus] = useState('ready');
-  const [position, setPosition] = useState({ x: 50, y: 50 });
+  const [position, setPosition] = useState({
+    x: 50,
+    y: 50
+  });
   const [endTime, setEndTime] = useState(null);
   const [error, setError] = useState('');
   const [saveMessage, setSaveMessage] = useState('');
@@ -16,7 +19,7 @@ export function Play({ user, refreshScores }) {
   function moveButton() {
     setPosition({
       x: 8 + Math.random() * 84,
-      y: 10 + Math.random() * 80,
+      y: 10 + Math.random() * 80
     });
   }
 
@@ -32,10 +35,17 @@ export function Play({ user, refreshScores }) {
 
     setEndTime(Date.now() + 60000);
     setStatus('playing');
+
     fetch('/api/game/start', {
       method: 'POST',
-      credentials: 'same-origin',
-    }).catch(console.error);
+      credentials: 'same-origin'
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Could not send game notification.');
+        }
+      })
+      .catch(console.error);
   }
 
   function clickButton() {
@@ -87,10 +97,10 @@ export function Play({ user, refreshScores }) {
         const response = await fetch('/api/score', {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': 'application/json'
           },
           credentials: 'same-origin',
-          body: JSON.stringify({ score }),
+          body: JSON.stringify({ score })
         });
 
         if (!response.ok) {
@@ -134,7 +144,9 @@ export function Play({ user, refreshScores }) {
 
       {status === 'ready' && (
         <div>
-          <p>Click the button as many times as you can!</p>
+          <p>
+            Click the button as many times as you can!
+          </p>
 
           <button
             className="my-button"
@@ -154,7 +166,7 @@ export function Play({ user, refreshScores }) {
             height: '450px',
             overflow: 'hidden',
             border: '3px solid black',
-            backgroundColor: '#f5f5f5',
+            backgroundColor: '#f5f5f5'
           }}
         >
           <button
@@ -170,7 +182,7 @@ export function Play({ user, refreshScores }) {
               padding: '15px 25px',
               border: '2px solid black',
               cursor: 'pointer',
-              zIndex: 10,
+              zIndex: 10
             }}
           >
             CLICK!
@@ -202,6 +214,7 @@ export function Play({ user, refreshScores }) {
           </div>
         </div>
       )}
+
       <GameNotifier />
     </main>
   );

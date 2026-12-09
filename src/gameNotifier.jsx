@@ -17,22 +17,27 @@ export function GameNotifier() {
     };
 
     socket.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      let message = '';
+      try {
+        const data = JSON.parse(event.data);
 
-      if (data.type === 'gameStarted') {
-        message = `${data.username} started a game!`;
-      }
+        let message = '';
 
-      if (data.type === 'gameFinished') {
-        message = `${data.username} finished with a score of ${data.score}!`;
-      }
+        if (data.type === 'gameStarted') {
+          message = `${data.username} started a game!`;
+        }
 
-      if (message) {
-        setMessages((previous) => [
-          message,
-          ...previous,
-        ].slice(0, 10));
+        if (data.type === 'gameFinished') {
+          message = `${data.username} finished with a score of ${data.score}!`;
+        }
+
+        if (message) {
+          setMessages((previous) => [
+            message,
+            ...previous
+          ].slice(0, 10));
+        }
+      } catch (error) {
+        console.error(error);
       }
     };
 
@@ -48,10 +53,24 @@ export function GameNotifier() {
   }, []);
 
   return (
-    <section className="live-activity">
+    <section
+      className="live-activity"
+      style={{
+        margin: '20px auto',
+        padding: '15px',
+        border: '2px solid black',
+        backgroundColor: '#f5f5f5',
+        color: 'black',
+        width: '90%',
+        maxWidth: '700px',
+        textAlign: 'center'
+      }}
+    >
       <h2>Live Player Activity</h2>
 
-      <p>
+      <p style={{
+        color: connected ? 'green' : 'red'
+      }}>
         {connected ? 'Connected' : 'Disconnected'}
       </p>
 
@@ -60,7 +79,17 @@ export function GameNotifier() {
       )}
 
       {messages.map((message, index) => (
-        <div className="activity-message" key={index}>
+        <div
+          key={index}
+          style={{
+            padding: '10px',
+            margin: '5px 0',
+            backgroundColor: 'white',
+            borderLeft: '4px solid red',
+            color: 'black',
+            textAlign: 'left'
+          }}
+        >
           {message}
         </div>
       ))}

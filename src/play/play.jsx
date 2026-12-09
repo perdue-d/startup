@@ -1,6 +1,6 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { GameNotifier } from '../gameNotifier.jsx';
 
 export function Play({ user, refreshScores }) {
   const [score, setScore] = useState(0);
@@ -32,6 +32,10 @@ export function Play({ user, refreshScores }) {
 
     setEndTime(Date.now() + 60000);
     setStatus('playing');
+    fetch('/api/game/start', {
+      method: 'POST',
+      credentials: 'same-origin',
+    }).catch(console.error);
   }
 
   function clickButton() {
@@ -198,6 +202,7 @@ export function Play({ user, refreshScores }) {
           </div>
         </div>
       )}
+      <GameNotifier />
     </main>
   );
 }
